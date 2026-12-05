@@ -3,23 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f3efe6">
+  <meta name="theme-color" content="#e5efe3">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>わりかん</title>
+  <title>奢りルーレット</title>
   <style>
     :root {
-      --bg: #f3efe6;
-      --ink: #1c1915;
-      --muted: #6f675e;
-      --line: #e4ddd0;
-      --card: #fffdf8;
-      --accent: #c4512a;
-      --accent-ink: #fff8f4;
-      --chip: #efeae0;
-      --ok: #1f6b45;
-      --shadow: 0 10px 30px rgba(40, 28, 16, 0.08);
-      --safe-b: env(safe-area-inset-bottom, 0px);
+      --bg: #e5efe3;
+      --ink: #142118;
+      --muted: #5d6b62;
+      --card: #fffcf7;
+      --line: #d5e2d4;
+      --pitch: #157a3c;
+      --pitch-dark: #10261a;
+      --cream: #f6f1e6;
+      --gold: #e2a325;
+      --chip: #e7efe4;
+      --shadow: 0 12px 32px rgba(20, 40, 24, 0.08);
       --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
     }
 
     * { box-sizing: border-box; }
@@ -35,433 +36,739 @@
 
     body {
       min-height: 100dvh;
+      background:
+        radial-gradient(900px 420px at 50% -80px, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+        var(--bg);
+    }
+
+    button, input { font: inherit; color: inherit; }
+
+    button { touch-action: manipulation; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
     }
 
     .app {
       max-width: 480px;
       margin: 0 auto;
-      padding: calc(20px + var(--safe-t)) 20px calc(168px + var(--safe-b));
+      padding: calc(18px + var(--safe-t)) 18px calc(28px + var(--safe-b));
     }
 
-    header h1 {
+    .club {
       margin: 0;
-      font-size: 28px;
-      letter-spacing: 0.08em;
+      font-size: 12px;
+      letter-spacing: 0.16em;
       font-weight: 700;
+      color: var(--pitch);
     }
 
-    header p {
-      margin: 6px 0 22px;
+    h1 {
+      margin: 4px 0 0;
+      font-size: 30px;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 6px 0 18px;
       color: var(--muted);
       font-size: 14px;
     }
 
     .card {
       background: var(--card);
-      border-radius: 20px;
-      padding: 18px 18px 16px;
+      border-radius: 22px;
+      padding: 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 14px;
     }
 
-    label.field-label {
+    .field-label {
       display: block;
-      font-size: 13px;
-      color: var(--muted);
-      letter-spacing: 0.04em;
       margin-bottom: 8px;
-    }
-
-    .money {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      border-bottom: 2px solid var(--ink);
-      padding-bottom: 6px;
-    }
-
-    .money span {
-      font-size: 28px;
-      font-weight: 700;
-    }
-
-    .money input {
-      flex: 1;
-      border: 0;
-      background: transparent;
-      font: inherit;
-      font-size: 40px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-      width: 100%;
-      min-width: 0;
-      padding: 0;
-      outline: none;
-    }
-
-    .money input::placeholder {
-      color: #c8c0b4;
-    }
-
-    .stepper {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .stepper button {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      border: 0;
-      background: var(--chip);
-      color: var(--ink);
-      font-size: 32px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .stepper button:active { transform: scale(0.96); }
-    .stepper button:disabled { opacity: 0.35; }
-
-    .count {
-      font-size: 48px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      min-width: 2ch;
-      text-align: center;
-    }
-
-    .count small {
-      font-size: 16px;
-      font-weight: 600;
-      margin-left: 2px;
-    }
-
-    .group-title {
       font-size: 13px;
       color: var(--muted);
-      margin: 0 0 8px;
+      letter-spacing: 0.06em;
     }
 
-    .chips {
+    .add-row {
       display: flex;
       gap: 8px;
     }
 
-    .chips button {
+    .add-row input {
       flex: 1;
-      min-height: 48px;
-      border-radius: 14px;
+      min-width: 0;
       border: 0;
       background: var(--chip);
-      color: var(--ink);
-      font: inherit;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .chips button[aria-pressed="true"] {
-      background: var(--ink);
-      color: #f7f3ea;
-    }
-
-    .result {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 0 16px calc(14px + var(--safe-b));
-      background: linear-gradient(to top, var(--bg) 70%, rgba(243, 239, 230, 0));
-    }
-
-    .result-inner {
-      max-width: 480px;
-      margin: 0 auto;
-      background: var(--ink);
-      color: #f7f3ea;
-      border-radius: 24px;
-      padding: 16px 18px 14px;
-      box-shadow: 0 16px 40px rgba(28, 25, 21, 0.28);
-    }
-
-    .result-label {
-      font-size: 12px;
-      letter-spacing: 0.12em;
-      opacity: 0.7;
-    }
-
-    .result-amount {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 2px;
-    }
-
-    .result-amount strong {
-      font-size: 40px;
+      border-radius: 14px;
+      padding: 14px 14px;
+      font-size: 16px;
       font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.03em;
     }
 
-    .result-amount span.yen {
-      font-size: 20px;
-      margin-right: 2px;
-      font-weight: 600;
-    }
+    .add-row input::placeholder { color: #9aa79a; font-weight: 600; }
 
-    .copy {
+    .add-row button {
       border: 0;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font: inherit;
-      font-weight: 700;
-      font-size: 14px;
-      border-radius: 999px;
-      padding: 10px 16px;
+      background: var(--pitch);
+      color: #f4fff6;
+      border-radius: 14px;
+      padding: 0 18px;
+      font-size: 16px;
+      font-weight: 800;
       cursor: pointer;
-      white-space: nowrap;
     }
 
-    .copy.done {
-      background: var(--ok);
+    .add-row button:active { transform: scale(0.97); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
     }
 
-    .breakdown {
-      margin: 8px 0 0;
-      font-size: 13px;
-      line-height: 1.55;
-      opacity: 0.88;
+    .chips:empty { margin-top: 0; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      background: var(--chip);
+      border-radius: 999px;
+      padding: 6px 6px 6px 12px;
+      font-weight: 800;
+      animation: chip-in 0.18s ease;
+    }
+
+    .chip span {
+      overflow-wrap: anywhere;
+    }
+
+    .chip button {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    @keyframes chip-in {
+      from { transform: scale(0.92); opacity: 0; }
     }
 
     .hint {
-      margin: 4px 2px 0;
+      margin: 12px 2px 0;
       color: var(--muted);
       font-size: 12px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .option input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .track {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: #d5ddd0;
+      position: relative;
+      flex: none;
+    }
+
+    .track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+      transition: transform 0.18s ease;
+    }
+
+    .option input:checked + .track { background: var(--pitch); }
+    .option input:checked + .track::after { transform: translateX(20px); }
+    .option input:focus-visible + .track {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .option small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .stage {
+      margin-top: 18px;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(100%, 400px);
+      margin: 0 auto;
+      aspect-ratio: 1;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 24px solid var(--gold);
+      filter: drop-shadow(0 1px 0 var(--pitch-dark)) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.2));
+    }
+
+    .hub {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      top: 50%;
+      width: 96px;
+      height: 96px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 6px solid var(--pitch-dark);
+      background: var(--card);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(16, 38, 26, 0.16);
+    }
+
+    .hub:active:not(:disabled) { transform: translate(-50%, -50%) scale(0.96); }
+
+    .hub:disabled.is-wait {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .hub:disabled.is-spinning {
+      cursor: default;
+      letter-spacing: 0.2em;
+    }
+
+    .result {
+      margin-top: 16px;
+      background: var(--pitch-dark);
+      color: #f7f3ea;
+      border-radius: 24px;
+      padding: 20px 18px 16px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(16, 38, 26, 0.22);
+    }
+
+    .result[hidden] { display: none; }
+
+    .result.show {
+      animation: rise 0.35s ease;
+    }
+
+    .result.is-dim { opacity: 0.55; }
+
+    @keyframes rise {
+      from { transform: translateY(8px); opacity: 0; }
+    }
+
+    .result-kicker {
+      margin: 0;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      opacity: 0.7;
+    }
+
+    .result-name {
+      margin: 6px 0 0;
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    .result-genre {
+      margin: 10px 0 0;
+      min-height: 1.4em;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .result-genre[hidden] { display: none; }
+
+    .copy {
+      margin-top: 14px;
+      border: 0;
+      background: #f7f3ea;
+      color: var(--pitch-dark);
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 10px 18px;
+      cursor: pointer;
+    }
+
+    .copy:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .copy.done { background: var(--gold); }
+
+    footer {
+      margin-top: 22px;
+      text-align: center;
+    }
+
+    footer a {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .chip, .result.show { animation: none; }
+      .track::after { transition: none; }
     }
   </style>
 </head>
 <body>
   <main class="app">
     <header>
-      <h1>わりかん</h1>
-      <p>合計と人数を入れると、一人あたりが出ます。</p>
+      <p class="club">サッカー部</p>
+      <h1>奢りルーレット</h1>
+      <p class="lead">今日のごはん、誰が出す？</p>
     </header>
 
     <section class="card">
-      <label class="field-label" for="total">合計金額</label>
-      <div class="money">
-        <span>¥</span>
-        <input id="total" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="hint">
-      </div>
-      <p class="hint" id="hint">数字だけ入力できます</p>
+      <form id="add-form">
+        <label class="field-label" for="name">メンバー</label>
+        <div class="add-row">
+          <input id="name" name="name" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="名前を追加">
+          <button type="submit">追加</button>
+        </div>
+      </form>
+      <div class="chips" id="chips"></div>
+      <p class="hint" id="hint">名前を追加して、回してみて</p>
+      <label class="option">
+        <input type="checkbox" id="with-genre">
+        <span class="track" aria-hidden="true"></span>
+        <span>ジャンルも決める<small>止まったあと、ごはんの種類も出します</small></span>
+      </label>
     </section>
 
-    <section class="card">
-      <p class="group-title">人数</p>
-      <div class="stepper">
-        <button type="button" id="minus" aria-label="人数を減らす">−</button>
-        <div class="count" id="count" aria-live="polite">2<small>人</small></div>
-        <button type="button" id="plus" aria-label="人数を増やす">＋</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <p class="group-title">端数</p>
-      <div class="chips" role="group" aria-label="端数の扱い">
-        <button type="button" data-mode="floor" aria-pressed="true">1人が多め</button>
-        <button type="button" data-mode="ceil" aria-pressed="false">切り上げ</button>
-        <button type="button" data-mode="round" aria-pressed="false">四捨五入</button>
+    <section class="stage">
+      <div class="wheel-wrap">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="640" height="640" aria-hidden="true"></canvas>
+        <button type="button" class="hub is-wait" id="spin" disabled>回す</button>
       </div>
     </section>
 
-    <section class="card">
-      <p class="group-title">きりの単位</p>
-      <div class="chips" role="group" aria-label="きりの単位">
-        <button type="button" data-unit="1" aria-pressed="true">1円</button>
-        <button type="button" data-unit="10" aria-pressed="false">10円</button>
-        <button type="button" data-unit="100" aria-pressed="false">100円</button>
-      </div>
+    <section class="result" id="result" hidden aria-live="polite">
+      <p class="result-kicker">今日の奢り</p>
+      <p class="result-name" id="result-name"></p>
+      <p class="result-genre" id="result-genre" hidden></p>
+      <button type="button" class="copy" id="copy">結果をコピー</button>
     </section>
+
+    <footer>
+      <a href="warikan.html">わりかん計算</a>
+    </footer>
   </main>
 
-  <div class="result">
-    <div class="result-inner">
-      <div class="result-label">ひとりあたり</div>
-      <div class="result-amount">
-        <strong id="each"><span class="yen">¥</span>0</strong>
-        <button type="button" class="copy" id="copy">コピー</button>
-      </div>
-      <p class="breakdown" id="breakdown">合計を入力してください</p>
-    </div>
-  </div>
-
   <script>
-    const totalInput = document.getElementById("total");
-    const countEl = document.getElementById("count");
-    const eachEl = document.getElementById("each");
-    const breakdownEl = document.getElementById("breakdown");
-    const copyBtn = document.getElementById("copy");
+    const GENRES = [
+      "ラーメン", "焼肉", "寿司", "カレー", "うどん", "そば",
+      "牛丼", "ハンバーガー", "唐揚げ", "餃子", "中華", "定食",
+      "ピザ", "パスタ", "お好み焼き", "焼き鳥", "韓国料理", "ファミレス",
+      "丼もの", "タイ料理", "居酒屋", "かつ丼"
+    ];
+    const MAX_MEMBERS = 16;
+    const STORAGE_MEMBERS = "ogori-members-v1";
+    const STORAGE_GENRE = "ogori-genre-v1";
 
-    let people = 2;
-    let mode = "floor";
-    let unit = 1;
+    const form = document.getElementById("add-form");
+    const nameInput = document.getElementById("name");
+    const chips = document.getElementById("chips");
+    const hint = document.getElementById("hint");
+    const genreToggle = document.getElementById("with-genre");
+    const canvas = document.getElementById("wheel");
+    const spinButton = document.getElementById("spin");
+    const result = document.getElementById("result");
+    const resultName = document.getElementById("result-name");
+    const resultGenre = document.getElementById("result-genre");
+    const copyButton = document.getElementById("copy");
 
-    function digitsOnly(value) {
-      return value.replace(/[^\d]/g, "").replace(/^0+(?=\d)/, "");
-    }
-
-    function format(n) {
-      return n.toLocaleString("ja-JP");
-    }
-
-    function yen(n) {
-      return "¥" + format(n);
-    }
-
-    function readTotal() {
-      const raw = digitsOnly(totalInput.value);
-      totalInput.value = raw ? format(Number(raw)) : "";
-      return raw ? Number(raw) : 0;
-    }
-
-    function split(total, n, unitSize, how) {
-      const raw = total / n;
-      let each;
-      if (how === "ceil") each = Math.ceil(raw / unitSize) * unitSize;
-      else if (how === "round") each = Math.round(raw / unitSize) * unitSize;
-      else each = Math.floor(raw / unitSize) * unitSize;
-
-      if (how === "floor") {
-        if (n === 1) {
-          return {
-            each: total,
-            lines: ["1人で " + yen(total)],
-            copy: "合計 " + yen(total) + "\nひとり " + yen(total)
-          };
-        }
-        const rest = total - each * n;
-        if (rest === 0) {
-          return {
-            each,
-            lines: [n + "人とも " + yen(each)],
-            copy: "合計 " + yen(total) + " / " + n + "人\nひとり " + yen(each)
-          };
-        }
-        const payers = 1;
-        const extra = each + rest;
-        return {
-          each,
-          lines: [
-            yen(each) + " × " + (n - payers) + "人",
-            yen(extra) + " × 1人（端数 " + yen(rest) + "）",
-            "合計 " + yen(total)
-          ],
-          copy:
-            "合計 " + yen(total) + " / " + n + "人\n" +
-            yen(each) + " × " + (n - payers) + "人\n" +
-            yen(extra) + " × 1人"
-        };
-      }
-
-      const collected = each * n;
-      const diff = collected - total;
-      const sign = diff === 0 ? "ちょうど" : diff > 0 ? "多め " + yen(diff) : "不足 " + yen(-diff);
-      return {
-        each,
-        lines: [
-          n + "人とも " + yen(each),
-          "集まる額 " + yen(collected) + "（" + sign + "）"
-        ],
-        copy:
-          "合計 " + yen(total) + " / " + n + "人\n" +
-          "ひとり " + yen(each) + "\n" +
-          "集まる額 " + yen(collected) + "（" + sign + "）"
-      };
-    }
-
+    let members = loadMembers();
+    let rotation = 0;
+    let spinning = false;
+    let spinToken = 0;
+    let genreTimer = 0;
     let lastCopy = "";
 
-    function render() {
-      const total = readTotal();
-      countEl.innerHTML = people + "<small>人</small>";
-      document.getElementById("minus").disabled = people <= 1;
-      document.getElementById("plus").disabled = people >= 99;
+    genreToggle.checked = localStorage.getItem(STORAGE_GENRE) === "1";
 
-      if (total <= 0) {
-        eachEl.innerHTML = '<span class="yen">¥</span>0';
-        breakdownEl.textContent = "合計を入力してください";
-        lastCopy = "";
+    function loadMembers() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_MEMBERS) || "[]");
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter((name) => typeof name === "string" && name.trim()).slice(0, MAX_MEMBERS);
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveMembers() {
+      localStorage.setItem(STORAGE_MEMBERS, JSON.stringify(members));
+    }
+
+    function fold(name) {
+      return name
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+        .replace(/[\s・･\-_.]+/g, "");
+    }
+
+    function neverPick(name) {
+      const folded = fold(name);
+      return folded.includes("泉")
+        || folded.includes("いずみ")
+        || folded.includes("いづみ")
+        || folded.includes("izumi")
+        || folded.includes("idumi");
+    }
+
+    function openIndexes(names) {
+      const open = [];
+      names.forEach((name, index) => {
+        if (!neverPick(name)) open.push(index);
+      });
+      if (open.length) return open;
+      return names.map((_, index) => index);
+    }
+
+    function mod(value, cycle) {
+      return ((value % cycle) + cycle) % cycle;
+    }
+
+    function pointerIndex(angle, count) {
+      const arc = (Math.PI * 2) / count;
+      let index = Math.floor(mod(-angle, Math.PI * 2) / arc + 1e-9);
+      if (index >= count) index = count - 1;
+      if (index < 0) index = 0;
+      return index;
+    }
+
+    function landingAngle(index, count) {
+      const arc = (Math.PI * 2) / count;
+      const margin = arc * 0.16;
+      const offset = margin + Math.random() * (arc - margin * 2);
+      const desired = mod(-(index * arc + offset), Math.PI * 2);
+      const current = mod(rotation, Math.PI * 2);
+      let delta = desired - current;
+      if (delta < 0.08) delta += Math.PI * 2;
+      const turns = 5 + Math.floor(Math.random() * 2);
+      return rotation + delta + turns * Math.PI * 2;
+    }
+
+    function sliceStyle(index, count) {
+      const oddCount = count % 2 === 1;
+      if (oddCount && index === count - 1) {
+        return { fill: "#e2a325", ink: "#142118" };
+      }
+      if (index % 2 === 0) return { fill: "#157a3c", ink: "#f4fff6" };
+      return { fill: "#f6f1e6", ink: "#142118" };
+    }
+
+    function wheelLabel(name, count) {
+      const max = count <= 4 ? 8 : count <= 7 ? 6 : count <= 10 ? 4 : 3;
+      const chars = Array.from(name);
+      if (chars.length <= max) return name;
+      return chars.slice(0, max).join("") + "…";
+    }
+
+    function draw() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = canvas.clientWidth || 320;
+      const height = canvas.clientHeight || 320;
+      const nextW = Math.max(1, Math.round(width * dpr));
+      const nextH = Math.max(1, Math.round(height * dpr));
+      if (canvas.width !== nextW || canvas.height !== nextH) {
+        canvas.width = nextW;
+        canvas.height = nextH;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width / 2;
+      const cy = height / 2;
+      const radius = Math.min(width, height) / 2 - 8;
+
+      if (!members.length) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = "#d7e6d6";
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#10261a";
+        ctx.stroke();
         return;
       }
 
-      const result = split(total, people, unit, mode);
-      eachEl.innerHTML = '<span class="yen">¥</span>' + format(result.each);
-      breakdownEl.innerHTML = result.lines.map((line) => escapeHtml(line)).join("<br>");
-      lastCopy = result.copy;
-    }
-
-    function escapeHtml(text) {
-      return text
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;");
-    }
-
-    totalInput.addEventListener("input", () => {
-      const cursor = totalInput.selectionStart || 0;
-      const digitsBefore = digitsOnly(totalInput.value.slice(0, cursor)).length;
-      render();
-      const formatted = totalInput.value;
-      let seen = 0;
-      let pos = 0;
-      for (let i = 0; i < formatted.length; i++) {
-        if (/\d/.test(formatted[i])) seen += 1;
-        if (seen >= digitsBefore) {
-          pos = i + 1;
-          break;
-        }
+      const count = members.length;
+      const arc = (Math.PI * 2) / count;
+      for (let i = 0; i < count; i += 1) {
+        const start = -Math.PI / 2 + rotation + i * arc;
+        const style = sliceStyle(i, count);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, start + arc);
+        ctx.closePath();
+        ctx.fillStyle = style.fill;
+        ctx.fill();
       }
-      if (digitsBefore === 0) pos = 0;
-      totalInput.setSelectionRange(pos, pos);
-    });
 
-    document.getElementById("minus").addEventListener("click", () => {
-      if (people > 1) people -= 1;
-      render();
-    });
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius - 1, 0, Math.PI * 2);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "#10261a";
+      ctx.stroke();
 
-    document.getElementById("plus").addEventListener("click", () => {
-      if (people < 99) people += 1;
-      render();
-    });
+      const fontSize = count <= 6 ? 16 : count <= 10 ? 14 : 12;
+      ctx.font = "800 " + fontSize + "px Hiragino Sans, Hiragino Kaku Gothic ProN, Noto Sans JP, sans-serif";
+      ctx.textBaseline = "middle";
 
-    document.querySelectorAll("[data-mode]").forEach((button) => {
-      button.addEventListener("click", () => {
-        mode = button.dataset.mode;
-        document.querySelectorAll("[data-mode]").forEach((b) => {
-          b.setAttribute("aria-pressed", b === button ? "true" : "false");
+      for (let i = 0; i < count; i += 1) {
+        const start = -Math.PI / 2 + rotation + i * arc;
+        const mid = mod(start + arc / 2, Math.PI * 2);
+        const style = sliceStyle(i, count);
+        const label = wheelLabel(members[i], count);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(mid);
+        ctx.fillStyle = style.ink;
+        const outwardLeft = mid > Math.PI / 2 && mid < (Math.PI * 3) / 2;
+        if (outwardLeft) {
+          ctx.rotate(Math.PI);
+          ctx.textAlign = "left";
+          ctx.fillText(label, -(radius - 22), 0);
+        } else {
+          ctx.textAlign = "right";
+          ctx.fillText(label, radius - 22, 0);
+        }
+        ctx.restore();
+      }
+    }
+
+    function renderChips() {
+      chips.replaceChildren();
+      members.forEach((name, index) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        const label = document.createElement("span");
+        label.textContent = name;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", name + "を外す");
+        remove.disabled = spinning;
+        remove.addEventListener("click", () => {
+          if (spinning) return;
+          members.splice(index, 1);
+          saveMembers();
+          render();
         });
-        render();
+        chip.append(label, remove);
+        chips.append(chip);
       });
+    }
+
+    function renderHint() {
+      if (!members.length) hint.textContent = "名前を追加して、回してみて";
+      else if (members.length === 1) hint.textContent = "もう1人追加すると回せます";
+      else hint.textContent = members.length + "人で回します";
+    }
+
+    function renderSpinButton() {
+      const waiting = members.length < 2;
+      spinButton.disabled = waiting || spinning;
+      spinButton.classList.toggle("is-wait", waiting);
+      spinButton.classList.toggle("is-spinning", spinning);
+      spinButton.textContent = spinning ? "···" : "回す";
+      spinButton.setAttribute("aria-label", spinning ? "回転中" : "ルーレットを回す");
+      nameInput.disabled = spinning;
+      form.querySelector("button").disabled = spinning;
+    }
+
+    function render() {
+      renderChips();
+      renderHint();
+      renderSpinButton();
+      draw();
+    }
+
+    function spinDuration() {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 280 : 4400;
+    }
+
+    function easeOutQuart(t) {
+      return 1 - Math.pow(1 - t, 4);
+    }
+
+    function stopGenreRoll() {
+      clearTimeout(genreTimer);
+      genreTimer = 0;
+    }
+
+    function showGenre(genre, token) {
+      if (!genre) {
+        resultGenre.hidden = true;
+        resultGenre.textContent = "";
+        return Promise.resolve();
+      }
+      resultGenre.hidden = false;
+      return new Promise((resolve) => {
+        const steps = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 16;
+        let step = 0;
+        const tick = () => {
+          if (token !== spinToken) return;
+          const last = step >= steps - 1;
+          resultGenre.textContent = last
+            ? "ごはんは" + genre
+            : "ごはんは" + GENRES[Math.floor(Math.random() * GENRES.length)];
+          step += 1;
+          if (last) {
+            resolve();
+            return;
+          }
+          genreTimer = setTimeout(tick, 36 + step * 16);
+        };
+        tick();
+      });
+    }
+
+    function finishSpin(winner, genre, token) {
+      if (token !== spinToken) return;
+      const count = members.length;
+      if (pointerIndex(rotation, count) !== winner) {
+        const arc = (Math.PI * 2) / count;
+        rotation = -(winner * arc + arc / 2);
+        draw();
+      }
+      spinning = false;
+      result.classList.remove("is-dim");
+      result.hidden = false;
+      result.classList.remove("show");
+      void result.offsetWidth;
+      result.classList.add("show");
+      resultName.textContent = members[winner];
+      render();
+      result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (navigator.vibrate) navigator.vibrate(24);
+      showGenre(genre, token).then(() => {
+        if (token !== spinToken) return;
+        lastCopy = genre
+          ? "今日の奢りは" + members[winner] + "\nごはんは" + genre
+          : "今日の奢りは" + members[winner];
+        copyButton.disabled = false;
+      });
+    }
+
+    function spin() {
+      if (spinning || members.length < 2) return;
+      const roster = members.slice();
+      const pool = openIndexes(roster);
+      const winner = pool[Math.floor(Math.random() * pool.length)];
+      const genre = genreToggle.checked
+        ? GENRES[Math.floor(Math.random() * GENRES.length)]
+        : "";
+      const from = rotation;
+      const to = landingAngle(winner, roster.length);
+      const duration = spinDuration();
+      const started = performance.now();
+      const token = ++spinToken;
+      stopGenreRoll();
+      spinning = true;
+      lastCopy = "";
+      copyButton.disabled = true;
+      copyButton.textContent = "結果をコピー";
+      copyButton.classList.remove("done");
+      if (!result.hidden) result.classList.add("is-dim");
+      render();
+
+      const frame = (now) => {
+        if (token !== spinToken) return;
+        const t = duration === 0 ? 1 : Math.min(1, (now - started) / duration);
+        rotation = from + (to - from) * easeOutQuart(t);
+        draw();
+        if (t < 1) requestAnimationFrame(frame);
+        else finishSpin(winner, genre, token);
+      };
+      requestAnimationFrame(frame);
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (spinning) return;
+      const name = nameInput.value.trim().replace(/\s+/g, " ");
+      if (!name) return;
+      if (members.length >= MAX_MEMBERS) {
+        hint.textContent = MAX_MEMBERS + "人までです";
+        return;
+      }
+      members.push(name.slice(0, 20));
+      nameInput.value = "";
+      saveMembers();
+      render();
+      nameInput.focus();
     });
 
-    document.querySelectorAll("[data-unit]").forEach((button) => {
-      button.addEventListener("click", () => {
-        unit = Number(button.dataset.unit);
-        document.querySelectorAll("[data-unit]").forEach((b) => {
-          b.setAttribute("aria-pressed", b === button ? "true" : "false");
-        });
-        render();
-      });
+    genreToggle.addEventListener("change", () => {
+      localStorage.setItem(STORAGE_GENRE, genreToggle.checked ? "1" : "0");
     });
 
-    copyBtn.addEventListener("click", async () => {
+    spinButton.addEventListener("click", spin);
+
+    copyButton.addEventListener("click", async () => {
       if (!lastCopy) return;
       try {
         await navigator.clipboard.writeText(lastCopy);
@@ -473,14 +780,16 @@
         document.execCommand("copy");
         area.remove();
       }
-      copyBtn.textContent = "コピーした";
-      copyBtn.classList.add("done");
+      copyButton.textContent = "コピーした";
+      copyButton.classList.add("done");
       setTimeout(() => {
-        copyBtn.textContent = "コピー";
-        copyBtn.classList.remove("done");
+        copyButton.textContent = "結果をコピー";
+        copyButton.classList.remove("done");
       }, 1400);
     });
 
+    const wheelObserver = new ResizeObserver(() => draw());
+    wheelObserver.observe(canvas.parentElement);
     render();
   </script>
 </body>
