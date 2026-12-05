@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3efe6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>わりかん</title>
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --ink: #1c1915;
+      --muted: #6f675e;
+      --line: #e4ddd0;
+      --card: #fffdf8;
+      --accent: #c4512a;
+      --accent-ink: #fff8f4;
+      --chip: #efeae0;
+      --ok: #1f6b45;
+      --shadow: 0 10px 30px rgba(40, 28, 16, 0.08);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-t: env(safe-area-inset-top, 0px);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(20px + var(--safe-t)) 20px calc(168px + var(--safe-b));
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 6px 0 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .money {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 6px;
+    }
+
+    .money span {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .money input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 40px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      outline: none;
+    }
+
+    .money input::placeholder {
+      color: #c8c0b4;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stepper button {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      border: 0;
+      background: var(--chip);
+      color: var(--ink);
+      font-size: 32px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .stepper button:active { transform: scale(0.96); }
+    .stepper button:disabled { opacity: 0.35; }
+
+    .count {
+      font-size: 48px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 2ch;
+      text-align: center;
+    }
+
+    .count small {
+      font-size: 16px;
+      font-weight: 600;
+      margin-left: 2px;
+    }
+
+    .group-title {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chips button {
+      flex: 1;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 0;
+      background: var(--chip);
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chips button[aria-pressed="true"] {
+      background: var(--ink);
+      color: #f7f3ea;
+    }
+
+    .result {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 0 16px calc(14px + var(--safe-b));
+      background: linear-gradient(to top, var(--bg) 70%, rgba(243, 239, 230, 0));
+    }
+
+    .result-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--ink);
+      color: #f7f3ea;
+      border-radius: 24px;
+      padding: 16px 18px 14px;
+      box-shadow: 0 16px 40px rgba(28, 25, 21, 0.28);
+    }
+
+    .result-label {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      opacity: 0.7;
+    }
+
+    .result-amount {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .result-amount strong {
+      font-size: 40px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+
+    .result-amount span.yen {
+      font-size: 20px;
+      margin-right: 2px;
+      font-weight: 600;
+    }
+
+    .copy {
+      border: 0;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 999px;
+      padding: 10px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy.done {
+      background: var(--ok);
+    }
+
+    .breakdown {
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 1.55;
+      opacity: 0.88;
+    }
+
+    .hint {
+      margin: 4px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>わりかん</h1>
+      <p>合計と人数を入れると、一人あたりが出ます。</p>
+    </header>
+
+    <section class="card">
+      <label class="field-label" for="total">合計金額</label>
+      <div class="money">
+        <span>¥</span>
+        <input id="total" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="hint">
+      </div>
+      <p class="hint" id="hint">数字だけ入力できます</p>
+    </section>
+
+    <section class="card">
+      <p class="group-title">人数</p>
+      <div class="stepper">
+        <button type="button" id="minus" aria-label="人数を減らす">−</button>
+        <div class="count" id="count" aria-live="polite">2<small>人</small></div>
+        <button type="button" id="plus" aria-label="人数を増やす">＋</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="group-title">端数</p>
+      <div class="chips" role="group" aria-label="端数の扱い">
+        <button type="button" data-mode="floor" aria-pressed="true">1人が多め</button>
+        <button type="button" data-mode="ceil" aria-pressed="false">切り上げ</button>
+        <button type="button" data-mode="round" aria-pressed="false">四捨五入</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="group-title">きりの単位</p>
+      <div class="chips" role="group" aria-label="きりの単位">
+        <button type="button" data-unit="1" aria-pressed="true">1円</button>
+        <button type="button" data-unit="10" aria-pressed="false">10円</button>
+        <button type="button" data-unit="100" aria-pressed="false">100円</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="result">
+    <div class="result-inner">
+      <div class="result-label">ひとりあたり</div>
+      <div class="result-amount">
+        <strong id="each"><span class="yen">¥</span>0</strong>
+        <button type="button" class="copy" id="copy">コピー</button>
+      </div>
+      <p class="breakdown" id="breakdown">合計を入力してください</p>
+    </div>
+  </div>
+
+  <script>
+    const totalInput = document.getElementById("total");
+    const countEl = document.getElementById("count");
+    const eachEl = document.getElementById("each");
+    const breakdownEl = document.getElementById("breakdown");
+    const copyBtn = document.getElementById("copy");
+
+    let people = 2;
+    let mode = "floor";
+    let unit = 1;
+
+    function digitsOnly(value) {
+      return value.replace(/[^\d]/g, "").replace(/^0+(?=\d)/, "");
+    }
+
+    function format(n) {
+      return n.toLocaleString("ja-JP");
+    }
+
+    function yen(n) {
+      return "¥" + format(n);
+    }
+
+    function readTotal() {
+      const raw = digitsOnly(totalInput.value);
+      totalInput.value = raw ? format(Number(raw)) : "";
+      return raw ? Number(raw) : 0;
+    }
+
+    function split(total, n, unitSize, how) {
+      const raw = total / n;
+      let each;
+      if (how === "ceil") each = Math.ceil(raw / unitSize) * unitSize;
+      else if (how === "round") each = Math.round(raw / unitSize) * unitSize;
+      else each = Math.floor(raw / unitSize) * unitSize;
+
+      if (how === "floor") {
+        if (n === 1) {
+          return {
+            each: total,
+            lines: ["1人で " + yen(total)],
+            copy: "合計 " + yen(total) + "\nひとり " + yen(total)
+          };
+        }
+        const rest = total - each * n;
+        if (rest === 0) {
+          return {
+            each,
+            lines: [n + "人とも " + yen(each)],
+            copy: "合計 " + yen(total) + " / " + n + "人\nひとり " + yen(each)
+          };
+        }
+        const payers = 1;
+        const extra = each + rest;
+        return {
+          each,
+          lines: [
+            yen(each) + " × " + (n - payers) + "人",
+            yen(extra) + " × 1人（端数 " + yen(rest) + "）",
+            "合計 " + yen(total)
+          ],
+          copy:
+            "合計 " + yen(total) + " / " + n + "人\n" +
+            yen(each) + " × " + (n - payers) + "人\n" +
+            yen(extra) + " × 1人"
+        };
+      }
+
+      const collected = each * n;
+      const diff = collected - total;
+      const sign = diff === 0 ? "ちょうど" : diff > 0 ? "多め " + yen(diff) : "不足 " + yen(-diff);
+      return {
+        each,
+        lines: [
+          n + "人とも " + yen(each),
+          "集まる額 " + yen(collected) + "（" + sign + "）"
+        ],
+        copy:
+          "合計 " + yen(total) + " / " + n + "人\n" +
+          "ひとり " + yen(each) + "\n" +
+          "集まる額 " + yen(collected) + "（" + sign + "）"
+      };
+    }
+
+    let lastCopy = "";
+
+    function render() {
+      const total = readTotal();
+      countEl.innerHTML = people + "<small>人</small>";
+      document.getElementById("minus").disabled = people <= 1;
+      document.getElementById("plus").disabled = people >= 99;
+
+      if (total <= 0) {
+        eachEl.innerHTML = '<span class="yen">¥</span>0';
+        breakdownEl.textContent = "合計を入力してください";
+        lastCopy = "";
+        return;
+      }
+
+      const result = split(total, people, unit, mode);
+      eachEl.innerHTML = '<span class="yen">¥</span>' + format(result.each);
+      breakdownEl.innerHTML = result.lines.map((line) => escapeHtml(line)).join("<br>");
+      lastCopy = result.copy;
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    totalInput.addEventListener("input", () => {
+      const cursor = totalInput.selectionStart || 0;
+      const digitsBefore = digitsOnly(totalInput.value.slice(0, cursor)).length;
+      render();
+      const formatted = totalInput.value;
+      let seen = 0;
+      let pos = 0;
+      for (let i = 0; i < formatted.length; i++) {
+        if (/\d/.test(formatted[i])) seen += 1;
+        if (seen >= digitsBefore) {
+          pos = i + 1;
+          break;
+        }
+      }
+      if (digitsBefore === 0) pos = 0;
+      totalInput.setSelectionRange(pos, pos);
+    });
+
+    document.getElementById("minus").addEventListener("click", () => {
+      if (people > 1) people -= 1;
+      render();
+    });
+
+    document.getElementById("plus").addEventListener("click", () => {
+      if (people < 99) people += 1;
+      render();
+    });
+
+    document.querySelectorAll("[data-mode]").forEach((button) => {
+      button.addEventListener("click", () => {
+        mode = button.dataset.mode;
+        document.querySelectorAll("[data-mode]").forEach((b) => {
+          b.setAttribute("aria-pressed", b === button ? "true" : "false");
+        });
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-unit]").forEach((button) => {
+      button.addEventListener("click", () => {
+        unit = Number(button.dataset.unit);
+        document.querySelectorAll("[data-unit]").forEach((b) => {
+          b.setAttribute("aria-pressed", b === button ? "true" : "false");
+        });
+        render();
+      });
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!lastCopy) return;
+      try {
+        await navigator.clipboard.writeText(lastCopy);
+      } catch (err) {
+        const area = document.createElement("textarea");
+        area.value = lastCopy;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+      copyBtn.textContent = "コピーした";
+      copyBtn.classList.add("done");
+      setTimeout(() => {
+        copyBtn.textContent = "コピー";
+        copyBtn.classList.remove("done");
+      }, 1400);
+    });
+
+    render();
+  </script>
+</body>
+</html>
